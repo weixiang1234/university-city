@@ -1,0 +1,9 @@
+# Local files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+__pycache__/
+node_modules/
