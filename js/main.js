@@ -1,5 +1,13 @@
 // District selection, chronological archive and story rendering.
 (() => {
+  const arrowPaths = {
+    '↗': 'M9 5l7 7-7 7',
+    '→': 'M9 5l7 7-7 7',
+    '←': 'M15 5l-7 7 7 7',
+    '↑': 'M5 15l7-7 7 7',
+    '↓': 'M5 9l7 7 7-7'
+  };
+
   const byId = id => document.getElementById(id);
   const groups = byId('district-groups');
 
@@ -93,10 +101,37 @@
     photoTrigger = null;
   });
 
+  // Render navigation symbols as vectors, never as platform emoji glyphs.
+  function setIconText(node, text, external = false) {
+    node.replaceChildren();
+    for (const part of String(text).split(/([↗→←↑↓])(?:[\uFE0E\uFE0F])?/u)) {
+      if (!part) continue;
+      if (!Object.hasOwn(arrowPaths, part)) {
+        node.append(document.createTextNode(part));
+        continue;
+      }
+      const ns = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(ns, 'svg');
+      const attrs = { class: 'atlas-arrow', viewBox: '0 0 24 24', width: '16', height: '16',
+        fill: 'none', stroke: 'currentColor', 'stroke-width': '1.8',
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+        'aria-hidden': 'true', focusable: 'false' };
+      for (const [key, value] of Object.entries(attrs)) icon.setAttribute(key, value);
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', external && part === '↗' ? 'M6 18L18 6M8 6h10v10' : arrowPaths[part]);
+      icon.append(path);
+      node.append(icon);
+    }
+  }
+
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
-    if (text) node.textContent = text;
+    if (text) {
+      if (tag === 'a' || tag === 'button' || className === 'photo-hint') {
+        setIconText(node, text, className === 'story-external-link' || className === 'photo-viewer-original');
+      } else node.textContent = text;
+    }
     return node;
   }
 
@@ -284,7 +319,7 @@
     if (!entries.length) grid.append(element('p', 'archive-empty', 'No stories have been added to this location yet.'));
     section.append(grid);
     groups.replaceChildren(section);
-    archiveCount.textContent = `${entries.length} ${entries.length === 1 ? 'story' : 'stories'} · Earliest → latest`;
+    archiveCount.textContent = `${entries.length} ${entries.length === 1 ? 'story' : 'stories'} · Earliest to latest`;
     for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.place === (place?.id || '')));
   }
 
@@ -294,7 +329,7 @@
     byId('district-map-hint').textContent = place ? place.title : 'Select a numbered location to zoom in.';
     const open = byId('district-open');
     open.href = place ? `#${place.id}` : '#district-collections';
-    open.textContent = place ? 'Explore this location ↓' : 'Explore all locations ↓';
+    setIconText(open, place ? 'Explore this location ↓' : 'Explore all locations ↓');
     byId('district-reset').disabled = !place;
     for (const el of [...pins.children, ...list.querySelectorAll('button')]) {
       el.setAttribute('aria-pressed', String(el.dataset.place === place?.id));
