@@ -1385,7 +1385,22 @@ body {
 .chapter-highlights ul { list-style:none; padding:0; margin:0; }
 .chapter-highlights li + li { border-top:1px solid #2c3d46; }
 .chapter-highlights a { display:flex; align-items:center; justify-content:space-between; gap:15px; min-height:44px; font-size:15px; line-height:1.45; padding:10px 0; color:#e1ecea; }
-.chapter-highlights a span { color:var(--teal); flex:none; }
+/* Timeline navigation */
+.chapter-highlights a span {
+  display:none;
+}
+
+.chapter-highlights a::after {
+  content:"";
+  width:7px;
+  height:7px;
+  flex:0 0 7px;
+  border-top:1.5px solid var(--teal);
+  border-right:1.5px solid var(--teal);
+  transform:rotate(45deg);
+  margin-right:4px;
+  opacity:.8;
+}
 .chapter-highlights a:hover { color:var(--teal); }
 .chapter-more { grid-column:1/-1; border-top:1px solid #33454f; padding-top:4px; }
 .chapter-more summary { display:flex; align-items:center; justify-content:space-between; min-height:44px; font-size:14px; cursor:pointer; color:#d6e5e2; list-style:none; }
