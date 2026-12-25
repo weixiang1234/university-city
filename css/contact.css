@@ -1,0 +1,41 @@
+/* Contact section — shared with the Starlight Atlas visual system. */
+.contact-section {
+  scroll-margin-top: 24px;
+  margin: 56px 0 50px;
+  padding: clamp(24px, 4.2vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(120deg, #101b23f5, #0b131bf0);
+}
+.contact-section h2 {
+  font-size: clamp(32px, 4.2vw, 58px);
+  font-weight: 580;
+  letter-spacing: -.055em;
+  line-height: 1.09;
+  margin: 16px 0;
+}
+.contact-section p { color: var(--muted); font-size: 15px; line-height: 1.7; max-width: 38ch; }
+.contact-methods { display: grid; gap: 12px; min-width: 0; font-style: normal; }
+.contact-method {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 18px 20px;
+  border: 1px solid #3a5059;
+  border-radius: 8px;
+  background: #14232c;
+  transition: border-color .18s ease, background .18s ease;
+}
+.contact-method:hover, .contact-method:focus-visible { border-color: var(--teal); background: #1a3036; }
+.contact-label { font-size: 10px; font-weight: 650; letter-spacing: .14em; color: var(--teal); text-transform: uppercase; }
+.contact-value { display: block; grid-column: 1; font-size: clamp(14px, 1.6vw, 18px); overflow-wrap: anywhere; color: var(--text); font-weight: 550; }
+.contact-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--teal); font-size: 20px; }
+@media (max-width: 850px) { .contact-section { grid-template-columns: 1fr; margin-top: 36px; } }
+@media (max-width: 400px) { .contact-method { padding: 14px 12px; } }
+@media (prefers-reduced-motion: reduce) { .contact-method { transition: none; } }
