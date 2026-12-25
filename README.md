@@ -1,6 +1,6 @@
 # University City — Starlight Atlas
 
-An interactive archive of my university journey at NTU (2023–2027): engineering projects, innovation experiences, industry exposure, personal memories and milestones.
+An interactive archive of my university journey at NTU (2023–2027): engineering projects, innovation experiences, industry exposure, personal memories, milestones, independent projects and campus service.
 
 The site uses HTML, CSS, JavaScript, an inline SVG city and a procedural Canvas starfield. No framework, package installation, API key or build step is required.
 
@@ -19,6 +19,10 @@ Open `http://127.0.0.1:8000/`. Stop with Ctrl+C.
 | File | Purpose |
 | --- | --- |
 | `index.html` | Layout, city SVG, district directory and timeline |
+| `district.html` | Shared template for all seven districts |
+| `js/city-explorer.js` | Landmark coordinates and camera zoom |
+| `assets/city-map.svg` | Shared city artwork for district maps |
+| `js/home.js` | Homepage map navigation |
 | `css/styles.css` | Colours, typography and responsive layout |
 | `js/content.js` | District summaries and individual story entries |
 | `js/main.js` | Interactive navigation and story rendering |
@@ -35,4 +39,4 @@ The website and public repository may be visible to anyone. Review story content
 
 ## Status
 
-Initial repository version based on the approved V4 visual concept. The city is an interactive vector illustration, not a real-time 3D environment. The initial story summaries are drafts for review. No personal photographs have been included.
+V1.9 includes seven districts, 19 interactive landmarks, 52 story entries and 64 images (including two animated GIF demonstrations). The city remains an interactive vector illustration, not a real-time 3D environment. Dates, public descriptions and image permissions should be reviewed before publication.

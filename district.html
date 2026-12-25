@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explore a district — University City</title>
+
+<meta name="description" content="Explore Wei Xiang’s university journey through engineering, innovation, industry, memories, milestones, independent projects and campus service.">
+
+<meta name="theme-color" content="#03050a">
+
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/styles.css"></head>
+
+<body class="district-page">
+<canvas class="starfield" id="starfield" aria-hidden="true"></canvas><div class="wrap"><header class="site-header" id="home"><a class="brand" href="index.html" aria-label="University City home"><div class="brandmark">WX<b>.</b></div><div class="brand-label">UNIVERSITY ATLAS<br>NTU · 2023—27</div></a>
+<nav class="nav" aria-label="Main navigation"><a href="index.html">The city</a><a href="index.html#districts">Districts</a><a href="index.html#stories">The journey</a><a class="outline" href="index.html#districts">Explore the city ↗</a></nav>
+</header>
+<main id="district-main">
+  <nav class="district-crumb" aria-label="Breadcrumb"><a href="index.html">City overview</a><span aria-hidden="true">/</span><span id="district-current" aria-current="page">District</span></nav>
+  <section class="district-intro" aria-labelledby="district-title">
+    <div><div class="eyebrow" id="district-kicker">UNIVERSITY ATLAS / DISTRICT</div><h1 id="district-title">Explore a district</h1><p id="district-summary">Discover the experiences behind the city.</p></div>
+    <div class="district-stats" id="district-stats"></div>
+  </section>
+  <section class="district-explore" id="district-explore" aria-label="Interactive district map">
+    <div class="district-map-shell">
+      <div class="district-map-top"><span class="eyebrow" id="map-view-label">DISTRICT VIEW</span><button type="button" class="camera-button" id="district-reset">Reset view</button></div>
+      <div class="district-map" id="district-map"><svg id="district-art" viewBox="0 0 1000 620" aria-hidden="true"><image href="assets/city-map.svg" width="1000" height="620"/></svg><div id="district-pins" class="district-pins" role="group" aria-label="Map landmarks"></div></div>
+      <div class="district-map-footer"><span id="district-map-hint" aria-live="polite">Select a numbered location to zoom in.</span><a id="district-open" href="#district-collections">Explore all locations ↓</a></div>
+    </div>
+    <aside class="district-location-panel"><div class="eyebrow">LOCATIONS</div><h2>Explore this district.</h2><p>Select a location to focus the map, or browse its collection directly.</p><div id="district-locations" class="district-location-list"></div><a class="district-back" href="index.html">← Return to city overview</a></aside>
+  </section>
+  <section class="district-collections" id="district-collections" aria-labelledby="collection-title">
+    <div class="section-head"><div><div class="eyebrow">THE ARCHIVE / CHRONOLOGICAL</div><h2 id="collection-title">Explore the stories.</h2></div><p>Follow the experiences from earliest to latest. Select a photograph to enlarge it, or open a story to discover more.</p></div>
+    <div class="archive-controls"><div class="archive-filters" id="archive-filters" role="group" aria-label="Filter stories by location"></div><div class="archive-order" id="archive-count" aria-live="polite"></div></div>
+    <p class="archive-note">Known dates come first within each year; festival and academic-year entries may be approximately positioned. Undated stories appear last.</p>
+    <div id="district-groups"></div>
+  </section>
+  <section class="district-next"><h2>Continue exploring</h2><div id="other-districts" class="district-other-links"></div></section>
+  <noscript><p>Enable JavaScript to explore district stories. <a href="index.html">Return to the city</a>.</p></noscript>
+</main><footer class="footer"><span>WX / UNIVERSITY ATLAS · 2023–27</span><button class="star-toggle" id="star-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v4m0 6v4M1 8h4m6 0h4M3 3l2 2m6 6 2 2m0-10-2 2m-6 6-2 2"/></svg><span id="star-toggle-label">Pause stars</span></button><a href="index.html">Back to the city ↑</a></footer></div>
+<script src="js/content.js" defer></script>
+<script src="js/city-explorer.js" defer></script>
+<script src="js/main.js" defer></script>
+<script src="js/starfield.js" defer></script>
+</body></html>
