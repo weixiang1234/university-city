@@ -62,7 +62,14 @@ body{font:15px/1.5 "DM Sans",Arial,sans-serif;color:var(--paper)}
 .focused .atlas-pins{visibility:hidden}
 .atlas-toolbar{display:flex;align-items:center;min-height:46px;margin:18px 1.8vw 0 2%;justify-content:space-between;gap:5px;flex-wrap:wrap}
 .atlas-hint{font-size:12px;letter-spacing:.02em;color:#b4bfcd}
-.atlas-actions{display:flex;align-items:center;gap:5px}
+.atlas-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+.atlas-quality{font:inherit;font-size:12px;min-height:44px;border:1px solid var(--line);border-radius:24px;padding:0 8px;background:#070d17;color:var(--peach);cursor:pointer}
+.atlas-quality:focus-visible{outline:2px solid var(--peach);outline-offset:3px}
+@media(max-width:450px){
+  .atlas-actions{gap:2px;width:100%}
+  .atlas-actions button:last-child{padding-inline:8px}
+  .atlas-quality{padding:0 4px}
+}
 .atlas-actions button{border-color:transparent;background:transparent;font-size:12px}
 .atlas-actions button:last-child{border-radius:25px;padding:0 16px;border-color:var(--line)}
 .atlas-actions svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}

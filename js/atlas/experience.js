@@ -2,6 +2,8 @@ import {aspect, build, cameraFor, framing, project} from './model.js';
 import {renderer} from './renderer.js';
 import {gestures} from './gestures.js';
 
+import {levels, initialLevel, sizeFor, governor} from './quality.js';
+
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
 const tau = 2*Math.PI;
 const lerp = (a,b,t) => a+(b-a)*t;
@@ -17,10 +19,15 @@ export function interpolate(from,to,t) {
   };
 }
 
-export function mount({stage,canvas,gl,pins,factory,district,selected,reset,fail}) {
+export function mount({stage,canvas,gl,pins,factory,district,selected,reset,fail,choice="auto"}) {
   const world = build(factory);
   const compact = matchMedia('(pointer:coarse)').matches || stage.clientWidth < 550;
-  const gpu = renderer(gl,world,compact ? 1024 : 1536);
+  const device = globalThis.navigator;
+  const pickLevel = mode => initialLevel(mode,compact,device?.hardwareConcurrency,device?.deviceMemory);
+  let level = pickLevel(choice);
+  let gpu = renderer(gl,world,levels[level].shadow);
+  let adapt = governor();
+  stage.dataset.quality = level;
   const home = framing(world.view);
   const lifetime = new AbortController(), {signal} = lifetime;
   const motion = document.getElementById('star-toggle');
@@ -28,15 +35,15 @@ export function mount({stage,canvas,gl,pins,factory,district,selected,reset,fail
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => paused() || reduced.matches;
   let pose = home, camera, transition, raf = 0, visible = true, dirty = true;
-  let clock = 0, last = 0, slow = 0, quality = 1;
+  let clock = 0, last = 0, quality = 1;
   let viewport, observer;
   // Give the capsule and workshop separate silhouettes on narrow screens.
   const markers = world.sites.map((site,i) => {
     const [x,,z] = site.target;
     const south = pins[i].classList.contains('south');
-    if (district && i===2) return [x-2.25,site.height-.57,z];
-    if (district && i===1) return [x,site.height+.55,z-1.7];
-    if (district && i===4) return [x+.53,site.height+.62,z];
+    if (stage.dataset.world==='engineering' && i===2) return [x-2.25,site.height-.57,z];
+    if (stage.dataset.world==='engineering' && i===1) return [x,site.height+.55,z-1.7];
+    if (stage.dataset.world==='engineering' && i===4) return [x+.53,site.height+.62,z];
     return [x,south ? 0 : site.height,z+(south ? 1.65 : 0)];
   });
   let stems = [];
@@ -53,14 +60,30 @@ export function mount({stage,canvas,gl,pins,factory,district,selected,reset,fail
       return Math.abs(parseFloat(pin.classList.contains('south') ? stem.bottom : stem.top)
         -pin.offsetHeight/2) || (district ? 24 : 44);
     });
-    const pixels = (compact ? 480000 : 1300000)*quality;
-    const w = Math.round(Math.min(stage.clientWidth*Math.min(devicePixelRatio||1,2), Math.sqrt(pixels*aspect)));
-    if (!w) return;
-    if (w !== canvas.width || canvas.height !== Math.round(w/aspect)) {
+    if (!stage.clientWidth) return;
+    const [w,h] = sizeFor(stage.clientWidth, devicePixelRatio||1, level, quality, compact);
+    if (w !== canvas.width || h !== canvas.height) {
       canvas.width = w;
-      canvas.height = Math.round(w/aspect);
+      canvas.height = h;
     }
     redraw();
+  }
+  function configure(next) {
+    adapt = governor();
+    last = 0;
+    quality = 1;
+    if (level !== next) {
+      gpu.dispose();
+      gpu = renderer(gl,world,levels[next].shadow);
+      level = next;
+      stage.dataset.quality = level;
+      stage.dispatchEvent(new Event('atlas-quality'));
+    }
+    resize();
+  }
+  function setQuality(mode) {
+    choice = mode;
+    try { configure(pickLevel(mode)); } catch { fail(); }
   }
   function focus(i) {
     const to = i < 0 ? home : framing(world.view,world.sites[i]);
@@ -124,19 +147,22 @@ export function mount({stage,canvas,gl,pins,factory,district,selected,reset,fail
     const dt = last ? now-last : 0;
     const active = dirty || transition;
     if (!active && still()) return;
-    if (active || !last || dt >= (compact ? 54 : 38)) {
+    if (active || !last || dt >= levels[level].idleMs) {
       if (!still()) clock += Math.min(dt,100)*.001;
       last = now;
-      try { draw(now); } catch { return fail(); }
-      // Don't count the idle frame cap, tab suspension or a single long task.
-      if (dt>100) slow++;
-      else slow = Math.max(0,slow-1);
-      if (slow>=12) {
-        if (quality<1) return fail();
-        quality=.55;
-        slow=0;
-        resize();
-      }
+      try {
+        draw(now);
+        const scale = adapt(dt,active,quality);
+        if (scale === 0) return fail();
+        if (scale !== quality) {
+          if (choice === 'auto' && scale < quality && level !== 'low') {
+            configure(level === 'high' ? 'medium' : 'low');
+          } else {
+            quality = scale;
+            resize();
+          }
+        }
+      } catch { return fail(); }
     }
     if (transition || !still()) schedule();
   }
@@ -170,7 +196,7 @@ export function mount({stage,canvas,gl,pins,factory,district,selected,reset,fail
     for (const type of ['visibilitychange','atlas-motion']) {
       document.addEventListener(type,()=>{last=0;redraw();},{signal});
     }
-    return {focus,zoom,dispose};
+    return {focus,zoom,dispose,setQuality};
   } catch(error) {
     dispose();
     throw error;

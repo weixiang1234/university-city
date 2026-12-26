@@ -72,7 +72,7 @@ function checkModel(world, count) {
     });
   }
   world.update(0);
-  const triangles = batches.reduce((n, b) => n + b.elements.length / 3, 0);
+  const triangles = world.stats.triangles;
   return triangles.toLocaleString() + ' triangles · ' + (batches.length - 1) + ' moving batches · ' +
     hits + ' picks across ' + count + ' sites';
 }

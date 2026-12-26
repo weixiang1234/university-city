@@ -100,6 +100,7 @@
     canvas?.remove();
     canvas = null;
     stage.dataset.renderer = 'map';
+    delete stage.dataset.quality;
     hint.textContent = district ? 'Illustrated view' : 'Select a district on the map';
     actions.replaceChildren();
     if (canTry) control('View in 3D', null, () => switchMode(false));
@@ -110,6 +111,11 @@
     }
     sync();
   }
+  function labelAuto() {
+    const menu = actions.querySelector('select');
+    if (menu) menu.options[0].text = 'Auto · ' + stage.dataset.quality;
+  }
+  stage.addEventListener('atlas-quality',labelAuto);
   stage.addEventListener('atlas-focus',sync);
   lite(preferMap);
   async function start() {
@@ -118,8 +124,8 @@
     actions.replaceChildren();
     try {
       canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2', {alpha:true,antialias:true,
-        powerPreference:'low-power',failIfMajorPerformanceCaveat:true});
+      const {contextOptions,levels} = await import('./atlas/quality.js');
+      const gl = canvas.getContext('webgl2',contextOptions);
       if (!gl) return lite(false);
       canvas.setAttribute('role','group');
       canvas.setAttribute('aria-label', district ? '3D Engineering Quarter' : '3D University City');
@@ -131,7 +137,13 @@
       stage.insertBefore(canvas,stage.querySelector('.atlas-pins'));
       const reset = () => district ? document.getElementById('district-reset').click() : controller.focus(-1);
       const fail = () => lite(true);
+      let choice = 'auto';
+      try {
+        const saved = sessionStorage.getItem('atlas-quality');
+        if (Object.hasOwn(levels,saved)) choice = saved;
+      } catch {}
       controller = engine.mount({
+        choice,
         stage, canvas, gl, pins, factory:district ? scene.engineering : scene.overview,
         district, selected, reset, fail
       });
@@ -143,6 +155,20 @@
       control('Zoom out','M5 12h14',()=>controller.zoom(1/1.2));
       control('Zoom in','M5 12h14M12 5v14',()=>controller.zoom(1.2));
       if (!district) control('Reset view','M4 4v6h6 M4 10a8 8 0 1 1 1.5 7',reset);
+      const quality = document.createElement('select');
+      quality.className = 'atlas-quality';
+      quality.setAttribute('aria-label','Graphics quality');
+      for (const name of ['auto',...Object.keys(levels)]) {
+        quality.add(new Option(name[0].toUpperCase()+name.slice(1),name));
+      }
+      quality.value = choice;
+      quality.addEventListener('change', () => {
+        try { sessionStorage.setItem('atlas-quality',quality.value); } catch {}
+        controller.setQuality(quality.value);
+        labelAuto();
+      });
+      actions.append(quality);
+      labelAuto();
       control('Use flat map',null,()=>switchMode(true));
     } catch (error) {
       console.warn('Using illustrated map.',error.message);
