@@ -208,3 +208,44 @@ body{font:15px/1.5 "DM Sans",Arial,sans-serif;color:var(--paper)}
 @media(orientation:landscape) and (pointer:coarse) and (max-height:540px){
   .atlas-stage{max-width:105svh;margin-inline:auto}
 }
+
+/* Keep the title, landmark and date visible before the photographs. */
+.preview-story{display:grid;text-align:left;gap:6px;color:inherit;width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);padding:20px 0}
+.preview-label,.story-dateline,.story-dialog-header .mini{font:500 11px/1.5 "DM Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--district-accent)}
+.preview-title{font:400 24px/1.07 var(--serif);letter-spacing:-.02em}
+.preview-action{color:var(--peach);font-size:13px}
+.preview-story:hover .preview-title{color:var(--peach)}
+.story-dialog,.photo-viewer{color:var(--paper);background:#090e16;border:1px solid var(--line);border-radius:12px;padding:0 clamp(15px,3vw,32px) 16px;overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+.story-dialog-header,.photo-viewer-header{position:sticky;top:0;z-index:2;background:#090e16;margin:0;border-bottom:1px solid var(--line);padding:9px 0}
+.story-dialog-body .story-card{background:none;border:0;padding:24px 0;margin:0;box-shadow:none}
+.story-dialog-body .story-card h3{color:var(--paper);font:400 clamp(32px,4vw,46px)/1.1 var(--serif);margin:9px 0 20px;letter-spacing:-.03em;text-wrap:balance}
+.story-dialog-body .story-card p{font-size:16px;line-height:1.65;color:#d8e0e9;text-wrap:pretty}
+.story-dialog-body .story-photo-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.story-dialog-body .story-photo-gallery .story-photo:first-child:nth-last-child(odd){grid-column:1/-1}
+.story-dialog-body .story-photo-gallery img{aspect-ratio:4/3;object-fit:contain;background:#04080e}
+.story-card .story-photo.document-image img{object-fit:contain;background:#070b12}
+.story-nav,.photo-viewer-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.story-nav button,.photo-viewer-close,.photo-viewer-original{display:inline-flex;align-items:center;gap:4px;font:400 14px "DM Sans",sans-serif;background:transparent;color:var(--paper);border:1px solid var(--line);min-height:44px;border-radius:28px;padding:0 14px}
+.story-nav button:hover,.photo-viewer-close:hover,.photo-viewer-original:hover{color:var(--peach);border-color:currentColor}
+.story-position{font-size:13px;font-variant-numeric:tabular-nums}
+.photo-viewer{width:min(1120px,calc(100% - 24px))}
+.photo-viewer-header h2{font:400 clamp(20px,2.3vw,30px)/1.15 var(--serif);letter-spacing:-.02em}
+.photo-viewport{overflow:auto;max-height:62dvh;overscroll-behavior:contain;margin-top:16px;background:#05080e}
+.photo-viewport img{max-height:62dvh;cursor:zoom-in}
+.photo-viewport.enlarged img{cursor:zoom-out;max-height:none;max-width:none;width:auto;min-width:155%}
+.photo-viewport:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+.photo-viewer-caption{font-size:14px;color:#d6dee9}
+.demo-play{color:var(--peach)}
+@media(max-width:575px) {
+  .story-dialog-body .story-photo-gallery{gap:7px}
+  .story-nav button,.photo-viewer-close,.photo-viewer-original{font-size:13px;padding-inline:9px}
+  .photo-viewer-header h2{font-size:17px}
+  .story-dialog-body .story-card p{font-size:15px}
+  .photo-viewport{max-height:51dvh}
+  .photo-viewport img{max-height:51dvh}
+}
+@media(min-width:800px){
+  .story-dialog-body .story-photo-single img{max-height:38dvh}
+}
+.story-dialog,.photo-viewer,.photo-viewport{scrollbar-color:#495060 #090e16;scrollbar-width:thin}

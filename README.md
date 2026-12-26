@@ -28,9 +28,9 @@ An interactive digital archive of my university journey at Nanyang Technological
 
 ## Development
 
-On `development-v2`, the homepage and Engineering Quarter use locally bundled Three.js core and a WebGL2 renderer. The illustration mode shares the same navigation. The six other districts retain their original SVG maps. The published site above is the stable release.
+On `development-v2`, the homepage and all seven districts use locally bundled Three.js core and a WebGL2 renderer. The illustrated mode shares the same 19 landmarks and story archive. The published site above is the stable release.
 
-The [Engineering Quarter notes](docs/engineering-quarter.md) cover the visuals, render path, testing and remaining hardware checks.
+The [district and graphics notes](docs/worlds.md) cover the scenes, hardware diagnostics, regression results and verification limits. The [Engineering Quarter notes](docs/engineering-quarter.md) document the earlier vertical slice.
 
 Run from the repository root.
 

@@ -199,8 +199,10 @@ async function runScene(gl, scene, pass) {
   statusLine.textContent = 'Checking ' + label + '…';
   let world;
   try {
+    const beforeImport = performance.now();
     const module = await import('../js/atlas/' + key + '.js');
     const start = performance.now();
+    entry.moduleMs = start - beforeImport;
     world = build(module[key]);
     const buildMs = performance.now() - start;
     const stats = checkModel(world, count);
@@ -246,15 +248,17 @@ async function run(manual = false) {
     const shadowSize = levels[level].shadow;
     [canvas.width,canvas.height] = sizeFor(preview.clientWidth, devicePixelRatio || 1, level, 1, compact);
     let gl;
+    const beforeContext = performance.now();
     try { gl = canvas.getContext('webgl2', contextOptions); }
     catch { gl = null; }
+    const contextMs = performance.now()-beforeContext;
     preview.hidden = !gl;
     const classification = !gl ? 'No context' : manual && $('identify').checked
       ? rendererClass(gl) : 'Renderer identification off';
-    report.settings = {quality, level, compact, shadowSize, webgl2: Boolean(gl), classification,
+    report.settings = {quality, level, compact, shadowSize, contextMs, webgl2: Boolean(gl), classification,
       width: gl?.drawingBufferWidth, height: gl?.drawingBufferHeight, samples: gl?.getParameter(gl.SAMPLES)};
     $('settings').textContent = gl
-      ? level + ' · ' + report.settings.width + ' × ' + report.settings.height + ' · shadow map ' +
+      ? 'Context ' + ms(contextMs) + ' · ' + level + ' · ' + report.settings.width + ' × ' + report.settings.height + ' · shadow map ' +
         shadowSize + '² · ' + report.settings.samples + ' MSAA samples · ' + classification
       : 'WebGL2 unavailable with the site’s settings. CPU geometry and picking checks will still run.';
     if (gl && document.hidden) active.interruption = 'The tab was hidden. Repeat with the page visible.';

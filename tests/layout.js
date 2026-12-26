@@ -2,7 +2,7 @@ const log = document.querySelector('pre');
 const status = document.querySelector('[role=status]');
 const routes = ['index.html', ...['engineering','innovation','industry','memories','milestones','projects','campus']
   .map(key=>'district.html?district='+key)];
-let count = 0, failures = 0;
+let count = 0, failures = 0, readers = 0;
 for (const route of routes) {
   const frame = document.createElement('iframe');
   frame.height = 844;
@@ -31,6 +31,34 @@ for (const route of routes) {
       for (const [j,b] of buttons.entries()) if (i<j && a.left<b.right && b.left<a.right && a.top<b.bottom && b.top<a.bottom)
         issues.push('overlap '+[i+1,j+1].join('/'));
     }
+    const card = doc.querySelector('.story-card:has(.story-photo) .open-story-card');
+    if (card) {
+      card.click();
+      const story = doc.querySelector('.story-dialog');
+      const viewer = doc.querySelector('.photo-viewer');
+      function checkDialog(dialog, label) {
+        if (!dialog.open || dialog.scrollWidth > dialog.clientWidth+1) issues.push(label+' overflow');
+        const rect = dialog.getBoundingClientRect();
+        if (rect.left < 0 || rect.right > width+1) issues.push(label+' clipped');
+        for (const button of dialog.querySelectorAll('button')) {
+          if (button.getClientRects().length && button.getBoundingClientRect().height < 43.5) {
+            issues.push(label+' short control '+button.textContent);
+          }
+        }
+      }
+      checkDialog(story,'story');
+      story.querySelector('.story-photo').click();
+      const img = viewer.querySelector('img');
+      await img.decode();
+      checkDialog(viewer,'gallery');
+      const closed = el => new Promise(resolve => {
+        el.addEventListener('close',resolve,{once:true});
+        el.close();
+      });
+      await closed(viewer);
+      await closed(story);
+      readers++;
+    }
     if (issues.length) {
       failures++;
       log.textContent += 'FAIL '+route+' '+width+' · '+issues.join(' · ')+'\n';
@@ -40,5 +68,5 @@ for (const route of routes) {
   frame.remove();
   log.textContent += route+' checked\n';
 }
-status.textContent = (count-failures)+' / '+count+' passed';
+status.textContent = (count-failures)+' / '+count+' passed · '+readers+' story and gallery pairs';
 document.title = (failures ? 'FAIL' : 'PASS')+' · Atlas layout';

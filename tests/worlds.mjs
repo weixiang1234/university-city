@@ -170,6 +170,7 @@ test('quality respects overrides, missing hints, constrained devices and softwar
 });
 
 test('resolution stays within the pixel and DPR budgets, allowing for row rounding', () => {
+  assert.ok(sizeFor(390,3,'low',.46,true)[0] < sizeFor(390,3,'low',1,true)[0]);
   for (const [level,q] of Object.entries(levels)) {
     for (const compact of [false,true]) for (const scale of [1,.65,.46]) {
       for (const width of [0,320,768,1440,4096]) for (const ratio of [1,1.5,3]) {

@@ -21,6 +21,12 @@
   const viewerClose = element('button', 'photo-viewer-close', 'Close ×');
   viewerClose.type = 'button';
   const viewerImage = document.createElement('img');
+  viewerImage.alt = '';
+  const viewerViewport = element('div', 'photo-viewport');
+  viewerViewport.append(viewerImage);
+  const viewerZoom = element('button', 'photo-viewer-close media-zoom', 'Enlarge');
+  const play = element('button', 'photo-viewer-close demo-play', 'Play demo');
+  viewerZoom.type = play.type = 'button';
   const viewerCaption = element('p', 'photo-viewer-caption');
   viewerCaption.setAttribute('aria-live', 'polite');
   const viewerControls = element('div', 'photo-viewer-controls');
@@ -32,8 +38,8 @@
   viewerOriginal.target = '_blank';
   viewerOriginal.rel = 'noopener noreferrer';
   viewerHeader.append(viewerTitle, viewerClose);
-  viewerControls.append(viewerPrev, viewerCount, viewerNext, viewerOriginal);
-  viewer.append(viewerHeader, viewerImage, viewerCaption, viewerControls);
+  viewerControls.append(viewerPrev, viewerCount, viewerNext, viewerZoom, play, viewerOriginal);
+  viewer.append(viewerHeader, viewerViewport, viewerCaption, viewerControls);
   document.body.append(viewer);
 
   const storyDialog = document.createElement('dialog');
@@ -45,10 +51,42 @@
   const storyClose = element('button', 'photo-viewer-close', 'Close ×');
   storyClose.type = 'button';
   const storyBody = element('div', 'story-dialog-body');
+  const storyNav = element('div', 'story-nav');
+  const storyPrev = element('button', '', '← Previous');
+  const storyNext = element('button', '', 'Next →');
+  const storyPosition = element('span', 'story-position');
+  storyPrev.type = storyNext.type = 'button';
+  storyNav.append(storyPrev,storyPosition,storyNext);
   storyHeader.append(storyHeading, storyClose);
-  storyDialog.append(storyHeader, storyBody);
+  storyDialog.append(storyHeader, storyBody, storyNav);
   document.body.append(storyDialog);
-  let storyTrigger = null;
+  let storyTrigger = null, reading = [], position = 0;
+  function read(index) {
+    position = (index + reading.length) % reading.length;
+    const {story,date} = reading[position];
+    const card = renderStoryCard(story);
+    const title = card.querySelector('h3');
+    title.id = 'current-story';
+    const meta = element('div', 'story-dateline', date.label + ' · ' +
+      map.places.find(p => p.id === story.landmark).title);
+    card.prepend(meta, title);
+    storyHeading.textContent = district.title;
+    storyDialog.setAttribute('aria-labelledby','story-dialog-title current-story');
+    storyPosition.textContent = (position+1) + ' / ' + reading.length;
+    storyNav.hidden = reading.length < 2;
+    storyBody.replaceChildren(card);
+    storyDialog.scrollTop = 0;
+    storyClose.focus({preventScroll:true});
+  }
+  storyPrev.addEventListener('click', () => read(position-1));
+  storyNext.addEventListener('click', () => read(position+1));
+  storyDialog.addEventListener('keydown', event => {
+    if (viewer.open || reading.length < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      read(position + (event.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
   storyClose.addEventListener('click', () => storyDialog.close());
   storyDialog.addEventListener('click', event => {
     if (event.target !== storyDialog) return;
@@ -58,6 +96,7 @@
   });
   storyDialog.addEventListener('close', () => {
     storyBody.replaceChildren();
+    reading = [];
     if (storyTrigger?.isConnected) storyTrigger.focus();
     storyTrigger = null;
   });
@@ -66,11 +105,37 @@
   let currentPhotos = [];
   let currentIndex = 0;
 
+  function setZoom(zoomed) {
+    viewerViewport.classList.toggle('enlarged',zoomed);
+    viewerZoom.textContent = zoomed ? 'Fit image' : 'Enlarge';
+    viewerViewport.tabIndex = zoomed ? 0 : -1;
+    viewerViewport.scrollTop = viewerViewport.scrollLeft = 0;
+    if (zoomed) viewerViewport.focus({preventScroll:true});
+  }
+  viewerViewport.setAttribute('role','region');
+  viewerViewport.setAttribute('aria-label','Image detail');
+  viewerZoom.addEventListener('click', () => setZoom(!viewerViewport.classList.contains('enlarged')));
+  viewerImage.addEventListener('click', () => viewerZoom.click());
+
+  function playback(playing) {
+    const photo = currentPhotos[currentIndex];
+    viewerImage.src = playing ? photo.src : photo.still;
+    play.textContent = playing ? 'Stop demo' : 'Play demo';
+    play.setAttribute('aria-pressed',String(playing));
+  }
+  play.addEventListener('click', () => playback(play.getAttribute('aria-pressed') !== 'true'));
+  document.addEventListener('atlas-motion', () => {
+    if (viewer.open && !play.hidden && document.documentElement.classList.contains('paused')) playback(false);
+  });
+
   function showPhoto(index) {
     if (!currentPhotos.length) return;
     currentIndex = (index + currentPhotos.length) % currentPhotos.length;
     const photo = currentPhotos[currentIndex];
-    viewerImage.src = photo.src;
+    setZoom(false);
+    play.hidden = !photo.still;
+    if (photo.still) playback(false);
+    else viewerImage.src = photo.src;
     viewerImage.alt = photo.alt;
     viewerCaption.textContent = photo.caption || photo.alt;
     viewerCount.textContent = `${currentIndex + 1} / ${currentPhotos.length}`;
@@ -82,7 +147,8 @@
   viewerNext.addEventListener('click', () => showPhoto(currentIndex + 1));
   viewerClose.addEventListener('click', () => viewer.close());
   viewer.addEventListener('keydown', event => {
-    if (currentPhotos.length < 2) return;
+    if (currentPhotos.length < 2 || viewerViewport.classList.contains('enlarged') ||
+        event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       showPhoto(currentIndex + (event.key === 'ArrowRight' ? 1 : -1));
@@ -96,6 +162,7 @@
   });
   viewer.addEventListener('close', () => {
     viewerImage.removeAttribute('src');
+    viewerImage.alt = '';
     viewerOriginal.removeAttribute('href');
     currentPhotos = [];
     if (photoTrigger?.isConnected) photoTrigger.focus();
@@ -169,6 +236,7 @@
       : [{ src: story.image, alt: story.imageAlt }];
     const photos = candidates.filter(photo => photo && safeUrl(photo.src)).map(photo => ({
       src: safeUrl(photo.src),
+      still: /\.gif$/i.test(photo.src) ? photo.src.replace('assets/photos/','assets/atlas/').replace(/\.gif$/i,'.webp') : null,
       alt: photo.alt || story.title,
       caption: photo.caption || photo.alt || story.title
     }));
@@ -176,7 +244,7 @@
       const gallery = element('div', !compact && photos.length > 1 ? 'story-photo-gallery' : 'story-photo-single');
       for (const [index, photo] of (compact ? photos.slice(0, 1) : photos).entries()) {
         const image = document.createElement('img');
-        image.src = photo.src;
+        image.src = photo.still || photo.src;
         image.alt = photo.alt;
         image.loading = 'lazy';
         image.decoding = 'async';
@@ -185,7 +253,8 @@
         photoLink.target = '_blank';
         photoLink.rel = 'noopener noreferrer';
         photoLink.setAttribute('aria-label', `View ${story.title}: ${photo.caption}`);
-        const hint = photos.length > 1 ? (compact ? `${photos.length} photos ↗` : `${index + 1} / ${photos.length} ↗`) : 'View photo ↗';
+        if (/certificate|award letter|transcript/i.test(photo.alt)) photoLink.classList.add('document-image');
+        const hint = photo.still ? 'View demo ↗' : photos.length > 1 ? (compact ? `${photos.length} photos ↗` : `${index + 1} / ${photos.length} ↗`) : 'View photo ↗';
         photoLink.append(image, element('span', 'photo-hint', hint));
         if (typeof viewer.showModal === 'function') {
           photoLink.setAttribute('aria-haspopup', 'dialog');
@@ -224,9 +293,9 @@
     if (typeof storyDialog.showModal !== 'function') return;
     if (storyDialog.open) return;
     storyTrigger = trigger;
-    storyBody.replaceChildren(renderStoryCard(story));
+    reading = orderedStories.filter(item => !selected || item.story.landmark === selected.id);
     storyDialog.showModal();
-    storyClose.focus();
+    read(reading.findIndex(item => item.story === story));
   }
 
   const route = new URL(document.baseURI);
@@ -344,6 +413,22 @@
   pins.classList.add('atlas-pins');
   stage.after(element('div', 'atlas-toolbar'));
   const panel = document.querySelector('.district-location-panel');
+  const preview = element('div','landmark-preview');
+  list.after(preview);
+  function previewStory(place,entries) {
+    preview.replaceChildren();
+    if (!place || !entries.length) return;
+    const {story,date} = entries[0];
+    const button = element('button','preview-story');
+    button.type = 'button';
+    const label = element('span','preview-label',entries.length > 1 ? 'First of '+entries.length+' stories' : date.label);
+    const title = element('span','preview-title',story.title);
+    const action = element('span','preview-action');
+    setIconText(action,'Read story ↗');
+    button.append(label,title,action);
+    button.addEventListener('click',()=>openStory(story,button));
+    preview.append(button);
+  }
   panel.querySelector('h2').textContent = print.name;
   panel.querySelector('p').textContent = 'Choose a landmark to look closer, or go straight to its stories.';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -355,6 +440,7 @@
 
   function renderArchive(place) {
     const entries = orderedStories.filter(item => !place || item.story.landmark === place.id);
+    previewStory(place,entries);
     const section = element('section', 'archive-collection');
     section.id = place ? place.id : 'district-archive-grid';
     const grid = element('div', 'location-story-grid chronological-grid');

@@ -31,11 +31,11 @@ For multiple photos belonging to one experience, use `images` instead of `image`
 ]
 ```
 
-Each thumbnail opens directly. The viewer supports Previous/Next, left/right arrow keys, Escape and opening the original image for closer reading. Legacy single-image stories continue to work.
+The story reader follows the current filter in chronological order. Each thumbnail opens directly. Select Enlarge to read a certificate, scroll inside the image, then choose Fit image to return to gallery navigation. Animated GIFs in assets/photos use a matching WebP still with the same basename in assets/atlas. Add that first frame when adding a new demo. Only Play demo requests the animated file. The viewer supports Previous/Next, left/right arrow keys, Escape and opening the original image for closer reading. Legacy single-image stories continue to work.
 
 Review certificates, employee badges, research equipment/screens and competition images before publishing. Uploading a photograph to a public GitHub repository makes its original file accessible even if a story does not display it. Keep unapproved originals outside the repository.
 
-To edit the hero or chronological timeline, open `index.html`. See the [Engineering Quarter notes](engineering-quarter.md) for the new map architecture. Styles in `css/atlas.css` extend `css/styles.css`.
+To edit the hero or chronological timeline, open `index.html`. See the [district and graphics notes](worlds.md) for rendering, fallback artwork and local checks. Styles in `css/atlas.css` extend `css/styles.css`.
 
 ## Change the sky
 
@@ -66,7 +66,7 @@ Include `README.md` or `docs/` in the add command if you changed those. If worki
 
 ## Previous releases
 
-The entries below describe earlier versions. The SVG editing instructions still apply to the six original district maps. The city and Engineering Quarter now use the architecture described above.
+The entries below describe earlier releases. All seven districts now have 3D environments and illustrated fallback views. The original SVG is retained at its existing URL.
 
 ## Explore and maintain the city map (V1.4)
 

@@ -99,6 +99,8 @@ async function page(path, redirect = '') {
 async function home() {
   const doc = await page('index.html');
   const toggle = required(doc, '#star-toggle');
+  check(doc.querySelectorAll('h1').length===1, 'Heading structure');
+  check(!doc.querySelector('a[target="_blank"]:not([rel~="noopener"])'), 'External link opener');
   const pressed = () => toggle.getAttribute('aria-pressed');
   const initial = pressed();
   check(['true', 'false'].includes(initial), 'Missing initial star toggle state');
@@ -171,7 +173,11 @@ async function readStory(doc, card, item) {
   }
   const images = [...story.querySelectorAll('img')];
   check(media.length === images.length, 'Gallery size changed');
-  await Promise.all(images.map((img, i) => decode(img, media[i])));
+  const demo = media[0]?.src.endsWith('.gif');
+  if (demo) {
+    await timed(images[0].decode(),'demo still');
+    check(images[0].src.endsWith('.webp') && images[0].naturalWidth, 'Demo was not deferred');
+  } else await Promise.all(images.map((img, i) => decode(img, media[i])));
   if (media.length) {
     required(story, '.story-photo').click();
     check(viewer.open, 'Photo viewer did not open');
@@ -180,7 +186,22 @@ async function readStory(doc, card, item) {
       check(required(viewer, '.photo-viewer-original').href === absolute(media[i].src), 'Original image link changed');
       check(required(viewer, '.photo-viewer-caption').textContent === (media[i].caption || media[i].alt), 'Incorrect caption');
     };
+    const play = required(viewer,'.demo-play');
+    if (demo) {
+      check(!play.hidden && play.getAttribute('aria-pressed')==='false','Unrequested demo playback');
+      play.click();
+      check(play.getAttribute('aria-pressed')==='true','Could not start demo');
+    }
     await viewed(0);
+    if (demo) {
+      play.click();
+      check(required(viewer,'img').src.endsWith('.webp') && play.getAttribute('aria-pressed')==='false','Could not stop demo');
+    }
+    const zoom = required(viewer,'.media-zoom'), detail = required(viewer,'.photo-viewport');
+    zoom.click();
+    check(detail.classList.contains('enlarged') && doc.activeElement===detail,'Enlargement lost focus');
+    zoom.click();
+    check(!detail.classList.contains('enlarged'),'Fit image failed');
     if (media.length > 1) {
       const [prev, next] = viewer.querySelectorAll('.photo-viewer-controls button');
       check(prev && next && !prev.hidden && !next.hidden, 'Photo controls missing');
@@ -199,7 +220,21 @@ async function readStory(doc, card, item) {
     await closeDialog(viewer);
     check(story.open, 'Closing the photograph also closed the story');
   }
+  const nav = required(story,'.story-nav');
+  // Two birthday stories have the same title. Navigate by card identity.
+  const sequence = [...doc.querySelectorAll('#district-groups .story-card')];
+  if (sequence.length > 1) {
+    check(!nav.hidden && required(story,'#current-story').textContent===item.title,'Story context missing');
+    required(nav,'button:last-child').click();
+    const title = () => required(story,'#current-story').textContent;
+    const nextCard = sequence[(sequence.indexOf(card)+1)%sequence.length];
+    check(title()===required(nextCard,'h3').textContent &&
+      required(story,'.story-status').textContent===required(nextCard,'.story-status').textContent, 'Next story order');
+    story.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'ArrowLeft',cancelable:true}));
+    check(title()===item.title && required(story,'.story-status').textContent===item.status, 'Previous story order');
+  }
   await closeDialog(story);
+  check(doc.activeElement===required(card,'.open-story-card'),'Lost card focus');
   stories++;
 }
 
@@ -243,6 +278,13 @@ async function mapChecks(doc, key, expected, places) {
     selected(doc,expected,id);
     const matches = expected.filter(s => s.landmark === id);
     const cta = required(doc,'#district-open');
+    const first = required(doc,'.preview-story');
+    check(required(first,'.preview-title').textContent===matches[0].title,'Wrong preview at '+id);
+    first.click();
+    const reader = required(doc,'.story-dialog');
+    check(reader.open && required(reader,'h3').textContent===matches[0].title,'Preview mismatch');
+    check(required(reader,'.story-nav').hidden===(matches.length===1),'Preview did not respect active filter');
+    await closeDialog(reader);
     if (flat) {
       const poster = required(stage,'.poster');
       await timed(poster.decode(), 'focus poster ' + id);
@@ -265,6 +307,10 @@ async function district(key) {
   const data = districts[key], places = cityLocations[key].places;
   const expected = order[key].map(i => data.stories[i]);
   check(required(doc, '#district-title').textContent === data.title, 'Wrong district heading');
+  check(!doc.querySelector('img:not([alt]),a[target="_blank"]:not([rel~="noopener"])'),'Unlabelled photo or unsafe link');
+  for (const control of doc.querySelectorAll('button,a[href]')) {
+    check(control.textContent.trim() || control.getAttribute('aria-label'), 'Control without a name');
+  }
   check(data.stories.length === expected.length && expected.every(Boolean), 'Source story count changed');
   check(doc.querySelectorAll('.district-map-pin').length === places.length, 'Incorrect number of map pins');
   await mapChecks(doc,key,expected,places);
