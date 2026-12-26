@@ -11,8 +11,8 @@ export function initialLevel(choice, compact, cores, memory) {
 }
 export function sizeFor(width,ratio,level,scale=1,compact=false) {
   const q=levels[level];
-  const pixels=Math.min(q.pixels, compact ? 780000 : Infinity)*scale;
-  const w=Math.max(1,Math.floor(Math.min(width*Math.min(ratio,q.dpr), Math.sqrt(pixels*1.55))));
+  const pixels=Math.min(q.pixels, compact ? 780000 : Infinity);
+  const w=Math.max(1,Math.floor(Math.sqrt(scale)*Math.min(width*Math.min(ratio,q.dpr), Math.sqrt(pixels*1.55))));
   return [w,Math.max(1,Math.round(w/1.55))];
 }
 export const contextOptions = {

@@ -3,7 +3,9 @@
 (() => {
   const stage = document.querySelector('.atlas-stage');
   if (!stage) return;
-  const district = stage.dataset.world === 'engineering';
+  const key = stage.dataset.world;
+  const district = key !== 'overview';
+  if (district && !Object.hasOwn(cityLocations,key)) return;
   const pins = [...stage.querySelector('.atlas-pins').children];
   const poster = stage.querySelector('.poster');
   const toolbar = document.querySelector('.atlas-toolbar');
@@ -17,13 +19,7 @@
   actions.className = 'atlas-actions';
   toolbar.append(actions);
   // Invisible footprints extend the poster's existing keyboard controls to the buildings.
-  const shapes = district ? [
-    'M38 20 43 10 53 11 58 22 58 51 38 51Z',
-    'M60 44 69 29 81 29 88 47 87 64 62 65Z',
-    'M12 53 27 43 32 56 28 72 14 71Z',
-    'M35 52 54 52 61 72 57 78 34 78Z',
-    'M19 39 26 27 36 29 37 48 31 51 27 42 19 47Z'
-  ] : [
+  const shapes = district ? pins.map(pin => pin.dataset.outline) : [
     'M34 15 40 8 45 19 47 44 32 44Z',
     'M55 35 60 24 67 27 73 36 74 47 56 47Z',
     'M8 37 22 34 26 48 23 54 9 51Z',
@@ -74,7 +70,7 @@
     stage.classList.toggle('focused', i >= 0);
     if (controller) return controller.focus(i);
     if (i >= 0) {
-      poster.src = 'assets/atlas/focus-' + i + '.webp';
+      poster.src = `assets/atlas/${key === 'engineering' ? 'focus' : key}-${i}.webp`;
       poster.alt = pins[i].title + ', architectural detail';
     } else {
       poster.src = original;
@@ -128,11 +124,11 @@
       const gl = canvas.getContext('webgl2',contextOptions);
       if (!gl) return lite(false);
       canvas.setAttribute('role','group');
-      canvas.setAttribute('aria-label', district ? '3D Engineering Quarter' : '3D University City');
+      canvas.setAttribute('aria-label', district ? '3D ' + document.getElementById('district-title').textContent : '3D University City');
       canvas.setAttribute('aria-describedby','atlas-instructions');
       const [engine, scene] = await Promise.all([
         import('./atlas/experience.js'),
-        district ? import('./atlas/engineering.js') : import('./atlas/overview.js')
+        import(`./atlas/${key}.js`)
       ]);
       stage.insertBefore(canvas,stage.querySelector('.atlas-pins'));
       const reset = () => district ? document.getElementById('district-reset').click() : controller.focus(-1);
@@ -144,7 +140,7 @@
       } catch {}
       controller = engine.mount({
         choice,
-        stage, canvas, gl, pins, factory:district ? scene.engineering : scene.overview,
+        stage, canvas, gl, pins, factory:scene[key],
         district, selected, reset, fail
       });
       stage.dataset.renderer = 'webgl2';

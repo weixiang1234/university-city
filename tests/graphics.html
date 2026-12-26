@@ -5,44 +5,70 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Graphics checks · University City</title>
   <style>
-    body { margin: 1rem auto; padding: 0 1rem; max-width: 56rem; color: #edf2f8; background: #080e18; color-scheme: dark; font: 16px/1.5 system-ui,sans-serif; }
-    h1 { font-size: 1.4rem; margin: 0; }
-    h2 { font-size: 1.15rem; }
-    p, summary { color: #c4d0dd; }
-    button, summary { cursor: pointer; padding: .75rem; font: inherit; }
-    button { background: #243447; color: white; border: 1px solid #516984; border-radius: .5rem; }
-    button:disabled { opacity: .65; cursor: wait; }
-    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+    :root { color-scheme: dark; background: #080e18; color: #edf2f8; font: 16px/1.5 system-ui,sans-serif; }
+    body { max-width: 58rem; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+    h1 { font-size: clamp(1.32rem,4.5vw,1.9rem); margin: .3rem 0; letter-spacing: -.035em; }
+    h2 { font-size: 1.12rem; margin: 1.35rem 0 .35rem; }
+    p,summary,label { color: #c4d0dd; }
+    p { margin: .4rem 0 1rem; }
+    button,select,summary { cursor: pointer; min-height: 44px; font: inherit; }
+    button,select { color: #fff; border: 1px solid #516984; border-radius: .5rem; padding: .5rem .8rem; background: #172739; }
+    select { display: block; width: 100%; margin-top: .2rem; }
+    :focus-visible { outline: 3px solid #f6d38e; outline-offset: 4px; }
+    #rerun { background: #b4e1d6; color: #101f2b; font-weight: 600; }
+    button:disabled,fieldset:disabled { opacity: .55; }
+    :disabled { cursor: default; }
+    fieldset { display: grid; gap: .8rem; grid-template-columns: 1fr .72fr 1fr; margin: 0; padding: .8rem 0; border: 0; }
+    .privacy { grid-column: 1 / -1; display: flex; align-items: flex-start; gap: .45rem; }
+    input { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+    .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
     ul { list-style: none; padding: 0; }
-    li { overflow-wrap: anywhere; border-top: 1px solid #394657; padding: .65rem 0; }
-    .pass strong, .pass#status { color: #9adbc8; }
-    .skip strong, .skip#status { color: #f6d38e; }
-    .fail strong, .fail#status { color: #ffa490; }
+    li { overflow-wrap: anywhere; border-top: 1px solid #394657; padding: .7rem 0; font-variant-numeric: tabular-nums; color: #c4d0dd; }
+    .pass strong,.pass#status { color: #9adbc8; }
+    .skip strong,.skip#status { color: #f6d38e; }
+    .fail strong,.fail#status { color: #ffa490; }
     #preview { width: 100%; aspect-ratio: 31 / 20; background: #030509; }
     canvas { width: 100%; height: 100%; display: block; }
-    @media (prefers-reduced-motion: reduce) { body:not([data-done]) canvas { visibility: hidden; } }
+    @media(max-width: 44rem) { fieldset { grid-template-columns: 1fr; } }
+    @media(prefers-reduced-motion: reduce) { body:not([data-done]) canvas { visibility: hidden; } }
   </style>
   <script type="module" src="graphics.js"></script>
 </head>
 <body>
-  <header><h1>University City · Graphics checks</h1><button id="rerun" disabled>Run again</button></header>
+  <header>
+    <h1>University City · Graphics checks</h1>
+    <p>Keep this tab visible and its size fixed. The standard run takes about 30 seconds with WebGL2. Results stay on this device.</p>
+  </header>
   <main>
     <noscript>JavaScript is required for this test.</noscript>
-    <p>Keep this page visible and the device orientation fixed. Results stay on this page.</p>
+    <fieldset id="options" aria-label="Next run">
+      <label>Scene<select id="scene"><option value="all">All eight scenes</option></select></label>
+      <label>Quality<select id="quality"><option value="auto">Automatic</option></select></label>
+      <label>Run<select id="mode">
+        <option value="standard">Standard</option>
+        <option value="repeat">Repeat · 3 passes</option>
+        <option value="stress">Stress · all routes</option>
+      </select></label>
+      <label class="privacy"><input id="identify" type="checkbox" autocomplete="off">
+        Check for a software renderer on the next run. Only the classification goes into the report.</label>
+    </fieldset>
+    <div class="actions">
+      <button id="rerun" disabled>Run again</button>
+      <button id="stop" disabled>Stop</button>
+      <button id="download" disabled>Download JSON</button>
+    </div>
     <h2 id="status" role="status" aria-atomic="true">Starting…</h2>
     <p id="settings"></p>
     <div id="preview" hidden><canvas aria-label="WebGL test scene"></canvas></div>
     <ul id="results" aria-label="Results"></ul>
     <details>
       <summary>How to interpret the measurements</summary>
-      <p>Run over HTTP or HTTPS from the site’s tests directory. For localhost, serve the repository root with
-      <code>python3 -m http.server 8000 --bind 127.0.0.1</code> and open <code>/tests/graphics.html</code>.</p>
-      <p>Both scenes use the production geometry, shaders, camera interpolation and starting resolution limits.
-      The test draws continuously during two round trips. It omits the site’s idle frame cap, automatic resolution changes, labels and starfield.</p>
-      <p>Frame intervals measure the time between browser animation callbacks. The 95th percentile shows the slower frames.
-      These figures include scheduling and display refresh limits. They do not measure isolated GPU time. Pixel reads and error checks run outside the timed loop.</p>
-      <p>SKIP means this browser did not grant WebGL2 with the site’s context settings. Geometry and picking checks still run.
-      Reduced motion hides the moving preview during the test.</p>
+      <p>Serve the repository root with <code>python3 -m http.server 8000 --bind 127.0.0.1</code> and open <code>/tests/graphics.html</code> over HTTP. The first run checks the city and all seven districts.</p>
+      <p>The standard sweep visits the first two destinations in each scene. Repeat rebuilds and disposes each scene three times. Stress visits every destination twice per pass for three passes. Each camera leg lasts 790 ms.</p>
+      <p>Each model check covers animation, geometry and picking. SKIP means a measurement was unavailable or interrupted. No substitute rendering runs when the browser declines the production WebGL2 settings.</p>
+      <p>Setup includes renderer creation, the first draw and a full pixel read. Model construction is timed separately. Frame intervals come from browser animation callbacks. FPS estimates callback throughput including scheduling and display limits. The p95 interval covers 95% of the sample. A low sample count makes p99 less informative.</p>
+      <p>The benchmark uses the site’s geometry, shaders, camera transitions and initial quality budget at the preview width. It holds resolution fixed and omits the idle cap, user interface and starfield. Pixel reads and error checks run outside the timed sweep. These figures cannot establish hardware acceleration or measure isolated GPU time.</p>
+      <p>Reduced motion hides the moving preview. The optional renderer check looks for known software names when the browser permits access. It cannot rule out software rendering.</p>
     </details>
   </main>
 </body>

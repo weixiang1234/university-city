@@ -231,11 +231,11 @@ function selected(doc, expected, id) {
   archive(doc, matches);
 }
 
-async function quarter(doc, expected, places) {
-  const stage = required(doc, '[data-world="engineering"]');
+async function mapChecks(doc, key, expected, places) {
+  const stage = required(doc, '[data-world="' + key + '"]');
   const pins = [...stage.querySelectorAll('.district-map-pin')];
   const shapes = [...stage.querySelectorAll('.hit-areas path')];
-  check(shapes.length === 5, 'Expected five map footprints');
+  check(shapes.length === places.length, 'Missing footprints in '+key);
   for (const [i, {id}] of places.entries()) {
     const flat = stage.dataset.renderer === 'map';
     if (flat) shapes[i].dispatchEvent(new doc.defaultView.MouseEvent('click', {bubbles:true}));
@@ -246,7 +246,7 @@ async function quarter(doc, expected, places) {
     if (flat) {
       const poster = required(stage,'.poster');
       await timed(poster.decode(), 'focus poster ' + id);
-      check(poster.naturalWidth && poster.src.endsWith('focus-'+i+'.webp'), 'Missing architectural detail');
+      check(poster.naturalWidth && poster.src.endsWith((key==='engineering' ? 'focus':key)+'-'+i+'.webp'), 'Missing architectural detail');
     }
     if (matches.length === 1) {
       cta.click();
@@ -254,7 +254,7 @@ async function quarter(doc, expected, places) {
       check(dialog.open && required(dialog,'h3').textContent === matches[0].title,'Wrong story from '+id);
       await closeDialog(dialog);
       check(doc.activeElement === cta, 'Story did not restore focus');
-    } else check(matches.length === 6 && cta.textContent.includes('6 stories'), 'Workshop collection unavailable');
+    } else check(matches.length > 1 && cta.textContent.includes(matches.length+' stories'), 'Missing collection at '+id);
     required(doc,'#district-reset').click();
     check(!stage.classList.contains('focused') && !doc.location.hash, 'Reset failed after '+id);
   }
@@ -267,7 +267,7 @@ async function district(key) {
   check(required(doc, '#district-title').textContent === data.title, 'Wrong district heading');
   check(data.stories.length === expected.length && expected.every(Boolean), 'Source story count changed');
   check(doc.querySelectorAll('.district-map-pin').length === places.length, 'Incorrect number of map pins');
-  if (key === 'engineering') await quarter(doc,expected,places);
+  await mapChecks(doc,key,expected,places);
   const before = files.size;
   for (const [i, card] of archive(doc, expected).entries()) {
     try {
