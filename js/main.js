@@ -1,6 +1,7 @@
 // District selection, chronological archive and story rendering.
 (() => {
   const arrowPaths = {
+    '×': 'M6 6l12 12M18 6L6 18',
     '↗': 'M9 5l7 7-7 7',
     '→': 'M9 5l7 7-7 7',
     '←': 'M15 5l-7 7 7 7',
@@ -104,7 +105,7 @@
   // Render navigation symbols as vectors, never as platform emoji glyphs.
   function setIconText(node, text, external = false) {
     node.replaceChildren();
-    for (const part of String(text).split(/([↗→←↑↓])(?:[\uFE0E\uFE0F])?/u)) {
+    for (const part of String(text).split(/([↗→←↑↓×])(?:[\uFE0E\uFE0F])?/u)) {
       if (!part) continue;
       if (!Object.hasOwn(arrowPaths, part)) {
         node.append(document.createTextNode(part));
@@ -267,6 +268,25 @@
   const svg = byId('district-art');
   const pins = byId('district-pins');
   const list = byId('district-locations');
+  const stage = byId('district-map');
+  const engineering = key === 'engineering';
+  if (engineering) {
+    document.body.classList.add('engineering');
+    stage.classList.add('atlas-stage');
+    stage.dataset.world = 'engineering';
+    const poster = element('img', 'poster');
+    poster.src = 'assets/atlas/engineering.webp';
+    poster.alt = 'An orbital research tower, robot arena, sensing lab, maritime basin and electronics workshop linked by a shuttle loop.';
+    svg.replaceWith(poster);
+    pins.classList.add('atlas-pins');
+    const toolbar = element('div', 'atlas-toolbar');
+    stage.after(toolbar);
+    const panel = document.querySelector('.district-location-panel');
+    panel.querySelector('h2').textContent = 'Inside the quarter';
+    panel.querySelector('p').textContent = 'Choose a landmark to look closer, or go straight to its stories.';
+  } else {
+    svg.querySelector('image').setAttribute('href','assets/city-map.svg');
+  }
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   let camera = [...map.camera], animation = 0, selected = null;
   function updateCamera(box) {
@@ -312,6 +332,7 @@
       card.prepend(meta);
       const open = element('button', 'open-story-card', 'Open story ↗');
       open.type = 'button';
+      open.setAttribute('aria-label', 'Open story · ' + story.title);
       open.addEventListener('click', () => openStory(story, open));
       card.append(open);
       grid.append(card);
@@ -330,11 +351,18 @@
     const open = byId('district-open');
     open.href = place ? `#${place.id}` : '#district-collections';
     setIconText(open, place ? 'Explore this location ↓' : 'Explore all locations ↓');
-    byId('district-reset').disabled = !place;
+    byId('district-reset').disabled = !place && !engineering;
+    if (engineering) {
+      byId('district-map-hint').textContent = place ? place.title : 'Choose one of the five landmarks.';
+      const stories = district.stories.filter(s => s.landmark === place?.id);
+      if (place) setIconText(open, stories.length === 1 ? 'Open story ↗' : 'Browse ' + stories.length + ' stories ↓');
+      stage.dataset.selected = String(map.places.indexOf(place));
+      stage.dispatchEvent(new Event('atlas-focus'));
+    }
     for (const el of [...pins.children, ...list.querySelectorAll('button')]) {
       el.setAttribute('aria-pressed', String(el.dataset.place === place?.id));
     }
-    moveCamera(place ? place.camera : map.camera);
+    if (!engineering) moveCamera(place ? place.camera : map.camera);
     renderArchive(place);
     // Keep shareable landmark links without jumping away from the map.
     if (syncUrl && ['http:', 'https:', 'file:'].includes(window.location.protocol)) {
@@ -364,14 +392,30 @@
     pin.setAttribute('aria-label', `Focus ${place.title}`);
     pin.addEventListener('click', () => {
       if (selected?.id === place.id) scrollToArchive();
-      else focusPlace(place);
+      else {
+        const keyboard = engineering && document.activeElement === pin;
+        focusPlace(place);
+        if (keyboard) byId('district-open').focus({preventScroll:true});
+      }
     });
+    if (engineering) {
+      const [x,y] = [[46.8,10.61],[73.17,30],[16.4,49],[49.96,83],[29,28]][index];
+      pin.style.left = x + '%';
+      pin.style.top = y + '%';
+      pin.classList.add(index === 3 ? 'south' : 'north');
+      pin.title = place.title;
+    }
     pins.append(pin);
     const row = element('div', 'district-location-row');
     const choice = element('button', 'district-location-focus');
     choice.type = 'button'; choice.dataset.place = place.id;
     choice.append(element('span', 'location-index', number), element('span', 'location-name', place.title));
-    choice.addEventListener('click', () => focusPlace(place));
+    choice.addEventListener('click', () => {
+      focusPlace(place);
+      if (engineering && stage.getBoundingClientRect().top < 0) {
+        stage.parentElement.scrollIntoView({behavior:reduce.matches ? 'auto':'smooth', block:'center'});
+      }
+    });
     const jump = element('a', 'district-location-jump', 'View ↗');
     jump.href = `#${place.id}`;
     jump.setAttribute('aria-label', `Browse ${place.title}`);
@@ -383,10 +427,15 @@
   });
   byId('district-open').addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault(); scrollToArchive();
+    event.preventDefault();
+    if (engineering && selected && typeof storyDialog.showModal === 'function') {
+      const matches = district.stories.filter(s => s.landmark === selected.id);
+      if (matches.length === 1) return openStory(matches[0], event.currentTarget);
+    }
+    scrollToArchive();
   });
   byId('district-reset').addEventListener('click', () => focusPlace(null));
-  updateCamera(map.camera);
+  if (!engineering) updateCamera(map.camera);
   // Direct links from the journey select their landmark before the archive is rendered.
   const place = map.places.find(p => p.id === route.hash.slice(1));
   focusPlace(place || null, false);

@@ -3,11 +3,13 @@
   const canvas=document.getElementById('starfield');
   const toggle=document.getElementById('star-toggle');
   const label=document.getElementById('star-toggle-label');
+  const motion=document.querySelector('.motion');
   const ctx=canvas.getContext('2d');
-  if(!ctx){toggle.disabled=true;label.textContent='Stars unavailable';return;}
+  if(!ctx){if(motion)motion.hidden=true;toggle.disabled=true;label.textContent='Stars unavailable';return;}
   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
   const sky=document.createElement('canvas'),skyCtx=sky.getContext('2d');
   let w=0,h=0,stars=[],raf=0,previous=0,elapsed=0,paused=reduce.matches,lastDraw=0;
+  try {if(sessionStorage.getItem('atlas-pause')==='yes')paused=true;} catch {}
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const palette=['211,225,255','242,244,255','160,191,244','255,225,185'];
   function seeded(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
@@ -35,7 +37,7 @@
     w=Math.max(1,window.innerWidth);h=Math.max(1,window.innerHeight);
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);
     const rnd=seeded(2047);const gaussian=()=>Math.sqrt(-2*Math.log(Math.max(1e-6,rnd())))*Math.cos(2*Math.PI*rnd());
-    const count=clamp(Math.round(w*h/1000),300,2300);
+    const count=clamp(Math.round(w*h/1500),220,1450);
     stars=Array.from({length:count},(_,i)=>{
       const u=rnd(),cluster=rnd()<.38,v=cluster?clamp(band(u)+gaussian()*.11,0,1):rnd();
       const z=rnd(),b=rnd(),hero=i%103===0;
@@ -57,16 +59,25 @@
   }
   function frame(now){
     raf=0;if(paused||document.hidden)return;
-    if(now-lastDraw>=32){const dt=previous?Math.min((now-previous)/1000,.1):0;previous=now;lastDraw=now;elapsed+=dt;
+    if(now-lastDraw>=63){const dt=previous?Math.min((now-previous)/1000,.1):0;previous=now;lastDraw=now;elapsed+=dt;
       for(const s of stars){s.x=(s.x+s.vx*dt)%w;s.y=(s.y+s.vy*dt)%h;}draw();}
     raf=requestAnimationFrame(frame);
   }
   function sync(){
     if(raf)cancelAnimationFrame(raf);raf=0;previous=0;lastDraw=0;
     toggle.setAttribute('aria-pressed',String(paused));label.textContent=paused?'Resume stars':'Pause stars';
+    if(motion){
+      motion.setAttribute('aria-pressed',String(paused));
+      motion.title=paused?'Resume motion':'Pause motion';
+      motion.setAttribute('aria-label',motion.title);
+      label.textContent=motion.title;
+    }
+    document.documentElement.classList.toggle('paused',paused);
+    document.dispatchEvent(new Event('atlas-motion'));
     if(!paused&&!document.hidden)raf=requestAnimationFrame(frame);
   }
-  toggle.addEventListener('click',()=>{paused=!paused;sync();});
+  motion?.addEventListener('click',()=>toggle.click());
+  toggle.addEventListener('click',()=>{paused=!paused;try{sessionStorage.setItem('atlas-pause',paused?'yes':'no');}catch{}sync();});
   reduce.addEventListener('change',e=>{paused=e.matches;sync();});
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('resize',resize,{passive:true});resize();sync();

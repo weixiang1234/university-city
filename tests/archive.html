@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Archive regression checks · University City</title>
+  <style>
+    body { color-scheme: dark; background: #0a1018; color: #eef2fa; font: 16px/1.5 system-ui,sans-serif; max-width: 56rem; margin: 3vh auto; padding: 0 1rem; }
+    h1 { font-size: 1.45rem; }
+    p { color: #b8c3d3; }
+    li { padding: .45rem 0; border-bottom: 1px solid #ffffff20; overflow-wrap: anywhere; }
+    .pass strong, #status.pass { color: #a2ddcc; }
+    .fail strong, #status.fail { color: #ffac8b; }
+    iframe { position: fixed; top: 0; left: 0; width: 1080px; height: 750px; transform-origin: top left; transform: scale(.01); pointer-events: none; opacity: .01; border: 0; }
+  </style>
+  <script defer src="../js/content.js"></script>
+  <script defer src="../js/city-explorer.js"></script>
+  <script defer src="archive.js"></script>
+</head>
+<body>
+  <main>
+    <h1>University City · Archive checks</h1>
+    <p>From the repository root run <code>python3 -m http.server 8000 --bind 127.0.0.1</code>
+      and open <a href="http://127.0.0.1:8000/tests/archive.html">the local test page</a>.
+      Keep this tab visible. Reload to repeat.</p>
+    <p>The checks open local pages in a test frame and decode all gallery images.
+      External destinations are checked as links only. Times include test actions.</p>
+    <noscript>Enable JavaScript and reload to run the tests.</noscript>
+    <h2 id="status" role="status" aria-atomic="true">Checking…</h2>
+    <ol id="results" aria-label="Results"></ol>
+  </main>
+</body>
+</html>

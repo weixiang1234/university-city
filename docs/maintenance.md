@@ -35,25 +35,25 @@ Each thumbnail opens directly. The viewer supports Previous/Next, left/right arr
 
 Review certificates, employee badges, research equipment/screens and competition images before publishing. Uploading a photograph to a public GitHub repository makes its original file accessible even if a story does not display it. Keep unapproved originals outside the repository.
 
-To edit the hero or chronological timeline, open `index.html`. The city SVG is embedded there so selection and highlighting remain easy to wire. The style rules are in `css/styles.css`.
+To edit the hero or chronological timeline, open `index.html`. See the [Engineering Quarter notes](engineering-quarter.md) for the new map architecture. Styles in `css/atlas.css` extend `css/styles.css`.
 
 ## Change the sky
 
-In `js/starfield.js`, the `count` calculation controls the star density, `palette` controls colour, and `vx` / `vy` control drift. The animation is capped at about 30 FPS, stops in hidden tabs and honours reduced-motion preferences. Change one variable at a time and check text readability and responsiveness.
+In `js/starfield.js`, the `count` calculation controls the star density, `palette` controls colour, and `vx` / `vy` control drift. The animation is capped at about 16 updates per second, stops in hidden tabs and honours reduced-motion preferences. Change one variable at a time and check text readability and responsiveness.
 
 ## Update GitHub
 
-Preview locally before committing. In the repository:
+Preview locally before committing. Check that the active branch is `development-v2`.
 
 ```bash
 git status
 git diff
 git add index.html css js assets
 git commit -m "Update university stories"
-git push
+git push origin development-v2
 ```
 
-Include `README.md` or `docs/` in the add command if you changed those. If working from more than one computer, sync your branch with GitHub before making edits. After the push, check the repository's Actions/Pages deployment status and open the live site.
+Include `README.md` or `docs/` in the add command if you changed those. If working from more than one computer, sync your branch with GitHub before making edits. Review the development diff and run the tests. Keep the published site on its approved version.
 
 ## Pre-publication checks
 
@@ -64,9 +64,9 @@ Include `README.md` or `docs/` in the add command if you changed those. If worki
 - Check pause/resume stars and the reduced-motion setting.
 - Retain the existing GitHub profile/portfolio repository separately.
 
-## Future development
+## Previous releases
 
-Replace the vector artwork only when a stronger scene is ready. Retain keyboard/touch navigation and a static fallback. Individual story pages can be introduced later using the optional `url` field.
+The entries below describe earlier versions. The SVG editing instructions still apply to the six original district maps. The city and Engineering Quarter now use the architecture described above.
 
 ## Explore and maintain the city map (V1.4)
 

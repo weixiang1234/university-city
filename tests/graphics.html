@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Graphics checks · University City</title>
+  <style>
+    body { margin: 1rem auto; padding: 0 1rem; max-width: 56rem; color: #edf2f8; background: #080e18; color-scheme: dark; font: 16px/1.5 system-ui,sans-serif; }
+    h1 { font-size: 1.4rem; margin: 0; }
+    h2 { font-size: 1.15rem; }
+    p, summary { color: #c4d0dd; }
+    button, summary { cursor: pointer; padding: .75rem; font: inherit; }
+    button { background: #243447; color: white; border: 1px solid #516984; border-radius: .5rem; }
+    button:disabled { opacity: .65; cursor: wait; }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+    ul { list-style: none; padding: 0; }
+    li { overflow-wrap: anywhere; border-top: 1px solid #394657; padding: .65rem 0; }
+    .pass strong, .pass#status { color: #9adbc8; }
+    .skip strong, .skip#status { color: #f6d38e; }
+    .fail strong, .fail#status { color: #ffa490; }
+    #preview { width: 100%; aspect-ratio: 31 / 20; background: #030509; }
+    canvas { width: 100%; height: 100%; display: block; }
+    @media (prefers-reduced-motion: reduce) { body:not([data-done]) canvas { visibility: hidden; } }
+  </style>
+  <script type="module" src="graphics.js"></script>
+</head>
+<body>
+  <header><h1>University City · Graphics checks</h1><button id="rerun" disabled>Run again</button></header>
+  <main>
+    <noscript>JavaScript is required for this test.</noscript>
+    <p>Keep this page visible and the device orientation fixed. Results stay on this page.</p>
+    <h2 id="status" role="status" aria-atomic="true">Starting…</h2>
+    <p id="settings"></p>
+    <div id="preview" hidden><canvas aria-label="WebGL test scene"></canvas></div>
+    <ul id="results" aria-label="Results"></ul>
+    <details>
+      <summary>How to interpret the measurements</summary>
+      <p>Run over HTTP or HTTPS from the site’s tests directory. For localhost, serve the repository root with
+      <code>python3 -m http.server 8000 --bind 127.0.0.1</code> and open <code>/tests/graphics.html</code>.</p>
+      <p>Both scenes use the production geometry, shaders, camera interpolation and starting resolution limits.
+      The test draws continuously during two round trips. It omits the site’s idle frame cap, automatic resolution changes, labels and starfield.</p>
+      <p>Frame intervals measure the time between browser animation callbacks. The 95th percentile shows the slower frames.
+      These figures include scheduling and display refresh limits. They do not measure isolated GPU time. Pixel reads and error checks run outside the timed loop.</p>
+      <p>SKIP means this browser did not grant WebGL2 with the site’s context settings. Geometry and picking checks still run.
+      Reduced motion hides the moving preview during the test.</p>
+    </details>
+  </main>
+</body>
+</html>

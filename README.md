@@ -4,7 +4,7 @@
 
 An interactive digital archive of my university journey at Nanyang Technological University (2023–2027), capturing engineering projects, achievements, friendships and meaningful experiences.
 
-### [Explore University City ↗](https://weixiang1234.github.io/university-city/)
+### [Explore the published University City](https://weixiang1234.github.io/university-city/)
 
 ## The Seven Districts
 
@@ -28,13 +28,17 @@ An interactive digital archive of my university journey at Nanyang Technological
 
 ## Development
 
-Built with HTML, CSS, JavaScript, SVG and Canvas. Hosted on GitHub Pages without external runtime dependencies.
+On `development-v2`, the homepage and Engineering Quarter use locally bundled Three.js core and a WebGL2 renderer. The illustration mode shares the same navigation. The six other districts retain their original SVG maps. The published site above is the stable release.
 
-Run locally:
+The [Engineering Quarter notes](docs/engineering-quarter.md) cover the visuals, render path, testing and remaining hardware checks.
+
+Run from the repository root.
 
 ```bash
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
+
+Open [the city](http://127.0.0.1:8000/), [archive tests](http://127.0.0.1:8000/tests/archive.html), [layout checks](http://127.0.0.1:8000/tests/layout.html) or [graphics benchmark](http://127.0.0.1:8000/tests/graphics.html). Opening the HTML directly uses the illustrated map.
 
 See the [maintenance guide](docs/maintenance.md) for content updates and development instructions.
 
